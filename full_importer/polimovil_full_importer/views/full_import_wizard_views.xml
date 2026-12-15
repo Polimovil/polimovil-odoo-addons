@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_full_import_wizard" model="ir.ui.view">
+        <field name="name">polimovil.full.import.wizard.form</field>
+        <field name="model">polimovil.full.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Importar envío Full">
+                <field name="state" invisible="1"/>
+                <field name="can_create" invisible="1"/>
+                <field name="error_count" invisible="1"/>
+                <div class="mb-3">
+                    <h2 class="mb-1">Mercado Libre Full</h2>
+                    <div class="text-muted">Importá el documento de preparación y creá un traslado interno en borrador.</div>
+                </div>
+                <group>
+                    <group>
+                        <field name="source_label"/>
+                        <field name="destination_label"/>
+                    </group>
+                    <group>
+                        <field name="company_id" options="{'no_open': True}"/>
+                        <field name="pdf_filename" invisible="1"/>
+                        <field name="pdf_file" filename="pdf_filename" required="1" readonly="state == 'review'"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert" invisible="state != 'upload'">
+                    <strong>1. Cargá el PDF original de Full.</strong>
+                    <div>2. Analizá el documento. 3. Revisá los productos y creá el traslado. No se reserva ni se mueve stock desde este asistente.</div>
+                </div>
+                <group invisible="state != 'review'">
+                    <group>
+                        <field name="shipment_number"/>
+                        <field name="page_count"/>
+                    </group>
+                    <group>
+                        <field name="product_count"/>
+                        <field name="unit_count"/>
+                    </group>
+                </group>
+                <div class="alert alert-success" role="alert" invisible="state != 'review' or not can_create">
+                    <strong>Listo para crear el traslado.</strong>
+                    <div>Los totales coinciden con el PDF, todos los SKU fueron encontrados y no se detectó un envío duplicado.</div>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="state != 'review' or not error_count">
+                    <strong>Hay SKU que requieren revisión.</strong>
+                    <div>Corregí las referencias en Productos y volvé a analizar. No se creará ningún producto automáticamente.</div>
+                </div>
+                <div class="alert alert-danger" role="alert" invisible="state != 'review' or not configuration_error">
+                    <field name="configuration_error" nolabel="1" readonly="1"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="state != 'review' or not duplicate_error">
+                    <field name="duplicate_error" nolabel="1" readonly="1"/>
+                </div>
+                <field name="line_ids" nolabel="1" readonly="1" invisible="state != 'review'">
+                    <list create="0" edit="0" delete="0" decoration-danger="status != 'ok'" limit="80">
+                        <field name="sku"/>
+                        <field name="product_id" options="{'no_open': True}"/>
+                        <field name="quantity" sum="Unidades de esta página"/>
+                        <field name="status" widget="badge" decoration-success="status == 'ok'" decoration-danger="status != 'ok'"/>
+                        <field name="detail" optional="show"/>
+                        <field name="ml_code" optional="hide"/>
+                        <field name="page" optional="hide"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_analyze" type="object" string="Analizar PDF" class="btn-primary" invisible="state != 'upload'"/>
+                    <button name="action_create_transfer" type="object" string="Crear traslado en borrador" class="btn-primary" invisible="state != 'review' or not can_create"/>
+                    <button name="action_analyze" type="object" string="Volver a analizar" class="btn-secondary" invisible="state != 'review'"/>
+                    <button name="action_reset" type="object" string="Cambiar PDF" class="btn-secondary" invisible="state != 'review'"/>
+                    <button string="Cerrar" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_full_import_wizard" model="ir.actions.act_window">
+        <field name="name">Importar envío Full</field>
+        <field name="res_model">polimovil.full.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_full_import_wizard"/>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_full_import" name="Importar envío Full" parent="stock.menu_stock_transfers" action="action_full_import_wizard" sequence="80" groups="stock.group_stock_user"/>
+    <menuitem id="menu_full_history" name="Historial de envíos Full" parent="stock.menu_stock_transfers" action="action_full_history" sequence="81" groups="stock.group_stock_user"/>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_location_form_removal_priority" model="ir.ui.view">
+        <field name="name">stock.location.form.removal.priority</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='removal_strategy_id']" position="after">
+                <field name="removal_priority" invisible="usage not in ('view', 'internal', 'transit')"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_location_list_removal_priority" model="ir.ui.view">
+        <field name="name">stock.location.list.removal.priority</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_tree2"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='complete_name']" position="after">
+                <field name="removal_priority" optional="show" readonly="usage not in ('internal', 'view', 'transit')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
