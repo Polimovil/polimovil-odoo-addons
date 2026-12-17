@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_bna" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.bna</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="currency_rate_live.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//button[@name='update_currency_rates_manually']/.." position="after">
+                <div invisible="currency_provider != 'bna'">
+                    <div class="row">
+                        <label for="bna_last_sync" class="col-md-3 o_light_label"/>
+                        <field name="bna_last_sync"/>
+                    </div>
+                    <div class="row">
+                        <label for="bna_last_publication" class="col-md-3 o_light_label"/>
+                        <field name="bna_last_publication"/>
+                    </div>
+                    <div class="row">
+                        <button name="bna_update_now" type="object" class="btn btn-link" icon="oi-arrow-right"
+                                string="Actualizar dólar del Banco Nación ahora"/>
+                    </div>
+                    <div class="row" invisible="not bna_last_error">
+                        <label for="bna_last_error" class="col-md-3 o_light_label text-danger"/>
+                        <field name="bna_last_error" class="text-danger"/>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>
