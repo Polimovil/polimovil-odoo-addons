@@ -9,7 +9,7 @@ import pdfplumber
 MAX_BYTES = 15 * 1024 * 1024
 MAX_PAGES = 200
 MAX_ROWS = 5000
-SKU_RE = re.compile(r'[A-Za-z0-9][A-Za-z0-9._/-]*')
+SKU_RE = re.compile(r'[A-Za-z0-9ÑñØø][A-Za-z0-9ÑñØø._/-]*')
 
 
 @dataclass(frozen=True)
